@@ -565,8 +565,8 @@ def uploads(filename):
 # ------------------------------------------------------------
 
 if __name__ == "__main__":
-    cert_path = os.path.join(BASE_DIR, "certs", "boxly.home.pem")
-    key_path = os.path.join(BASE_DIR, "certs", "boxly.home-key.pem")
+    cert_path = os.path.join(BASE_DIR, "certs", "192.168.2.120.pem")
+    key_path = os.path.join(BASE_DIR, "certs", "192.168.2.120-key.pem")
 
     app.run(
         host="0.0.0.0",
