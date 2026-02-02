@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+  <div>
+    <h1>Family login</h1>
+    <div class="sub">Enter the shared Boxly password.</div>
+  </div>
+</div>
+
+<form class="form" method="post" action="{{ url_for('login', next=next) }}">
+  <div class="field">
+    <label>Password</label>
+    <input type="password" name="password" required>
+    <div class="hint">This is the value of BOXLY_PASSWORD on the server.</div>
+  </div>
+
+  <div class="row">
+    <button class="btn" type="submit">Login</button>
+    <a class="btn secondary" href="{{ url_for('index') }}">Cancel</a>
+  </div>
+</form>
+
+{% endblock %}

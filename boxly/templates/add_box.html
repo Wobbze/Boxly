@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+  <div>
+    <h1>Add a box</h1>
+    <div class="sub">One item per line keeps search super fast.</div>
+  </div>
+</div>
+
+<form class="form" method="post" enctype="multipart/form-data">
+
+  <div class="field">
+    <label>Box name</label>
+    <input name="name" placeholder="e.g. Christmas stuff" required>
+  </div>
+
+  <div class="field">
+    <label>Location</label>
+    <input name="location" placeholder="e.g. Attic - shelf 2">
+    <div class="hint">Keep it simple: room + shelf/rack.</div>
+  </div>
+
+  <div class="field">
+    <label>Items</label>
+    <textarea name="contents" rows="10" placeholder="christmas lights&#10;photo album&#10;lego bricks&#10;..."></textarea>
+    <div class="hint">Tip: keep items short (2–4 words).</div>
+  </div>
+
+  <div class="field">
+    <label>Photo (optional)</label>
+    <input type="file" name="photo" accept="image/*">
+    <div class="hint">Best results: take a clear photo with items visible.</div>
+  </div>
+
+  <div class="field">
+    <label>
+      {% if ai_available %}
+        <input type="checkbox" name="use_ai" value="1">
+        Use AI to suggest items from the photo (preview first)
+      {% else %}
+        <input type="checkbox" disabled>
+        Use AI (disabled: set OPENAI_API_KEY)
+      {% endif %}
+    </label>
+  </div>
+
+  <div class="row">
+    <button class="btn" type="submit">Continue</button>
+    <a class="btn secondary" href="{{ url_for('index') }}">Cancel</a>
+  </div>
+
+</form>
+
+{% endblock %}

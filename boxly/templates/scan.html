@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+  <div>
+    <h1>Scan a QR code</h1>
+    <div class="sub">Tip: we try to use the back camera by default. You can switch if needed.</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <div style="font-weight: 800;">Camera</div>
+
+    <div class="row">
+      <select id="cameraSelect" class="btn secondary" style="padding: 10px 12px;">
+        <option value="">Loading cameras…</option>
+      </select>
+      <button id="startBtn" class="btn" type="button">Start</button>
+      <button id="stopBtn" class="btn secondary" type="button" disabled>Stop</button>
+    </div>
+  </div>
+
+  <div class="scanner">
+    <div id="reader"></div>
+  </div>
+
+  <div class="small" style="margin-top: 10px;">
+    If you get a black screen, stop and start again, or switch cameras.
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+  const readerId = "reader";
+  const cameraSelect = document.getElementById("cameraSelect");
+  const startBtn = document.getElementById("startBtn");
+  const stopBtn = document.getElementById("stopBtn");
+
+  const html5QrCode = new Html5Qrcode(readerId);
+
+  function onScanSuccess(decodedText) {
+    if (decodedText.startsWith("http://") || decodedText.startsWith("https://")) {
+      window.location.href = decodedText;
+      return;
+    }
+    alert("Scanned: " + decodedText);
+  }
+
+  function setUiRunning(running) {
+    startBtn.disabled = running;
+    stopBtn.disabled = !running;
+    cameraSelect.disabled = running;
+  }
+
+  function pickBestBackCamera(cameras) {
+    // Prefer cameras whose label suggests it's the back camera.
+    // Labels are often empty until permission is granted.
+    const label = (c) => (c.label || "").toLowerCase();
+
+    const backCandidates = cameras.filter(c =>
+      label(c).includes("back") ||
+      label(c).includes("rear") ||
+      label(c).includes("environment") ||
+      label(c).includes("achter") ||
+      label(c).includes("achterzijde")
+    );
+
+    if (backCandidates.length > 0) return backCandidates[0];
+    // Fallback: last camera is often the back one on many devices
+    return cameras[cameras.length - 1] || null;
+  }
+
+  async function loadCameras() {
+    try {
+      const cameras = await Html5Qrcode.getCameras();
+      cameraSelect.innerHTML = "";
+
+      if (!cameras || cameras.length === 0) {
+        cameraSelect.innerHTML = '<option value="">No cameras found</option>';
+        startBtn.disabled = true;
+        return;
+      }
+
+      for (const cam of cameras) {
+        const opt = document.createElement("option");
+        opt.value = cam.id;
+        opt.textContent = cam.label ? cam.label : `Camera ${cam.id.slice(0, 6)}…`;
+        cameraSelect.appendChild(opt);
+      }
+
+      // Auto-select best back camera (if labels are available)
+      const best = pickBestBackCamera(cameras);
+      if (best) cameraSelect.value = best.id;
+
+    } catch (err) {
+      alert("Camera list error: " + err);
+    }
+  }
+
+  async function startScanner() {
+    setUiRunning(true);
+
+    // First attempt: ask explicitly for the environment (back) camera.
+    // This works well on many mobile browsers.
+    try {
+      await html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 260 },
+        onScanSuccess
+      );
+      return;
+    } catch (e1) {
+      // If facingMode fails (some browsers), fall back to selected camera id.
+      try {
+        const cameraId = cameraSelect.value;
+        if (!cameraId) throw new Error("No camera selected");
+        await html5QrCode.start(
+          cameraId,
+          { fps: 10, qrbox: 260 },
+          onScanSuccess
+        );
+        return;
+      } catch (e2) {
+        setUiRunning(false);
+        alert("Scanner error:\n" + e2);
+      }
+    }
+  }
+
+  async function stopScanner() {
+    try {
+      if (html5QrCode && html5QrCode.isScanning) {
+        await html5QrCode.stop();
+        await html5QrCode.clear();
+      }
+    } catch (err) {
+      // ignore
+    }
+    setUiRunning(false);
+  }
+
+  startBtn.addEventListener("click", startScanner);
+  stopBtn.addEventListener("click", stopScanner);
+
+  // Load cameras on page load
+  loadCameras();
+
+  // If user changes camera while not running, do nothing until Start
+  cameraSelect.addEventListener("change", () => {});
+</script>
+
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+  <div>
+    <h1>AI preview</h1>
+    <div class="sub">Pick what you want to save. You can edit the list anytime.</div>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="panel">
+    <b>Uploaded photo</b>
+    <div class="small" style="margin-bottom: 10px;">AI reads this photo and suggests items.</div>
+
+    {% if photo_filename %}
+      <img style="width:100%; border-radius: 16px; border: 1px solid var(--border);"
+           src="{{ url_for('uploads', filename=photo_filename) }}" alt="uploaded photo">
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <form method="post" action="{{ url_for('save_from_preview') }}">
+
+      <input type="hidden" name="name" value="{{ name }}">
+      <input type="hidden" name="location" value="{{ location }}">
+      <input type="hidden" name="photo_filename" value="{{ photo_filename }}">
+
+      <b>AI suggested items</b>
+      <div class="small" style="margin: 6px 0 10px;">Uncheck anything that looks wrong.</div>
+
+      {% if ai_items and ai_items|length > 0 %}
+        <div style="display:grid; gap:8px; margin-bottom: 12px;">
+          {% for it in ai_items %}
+            <label class="row" style="justify-content: space-between;">
+              <span style="font-weight:750;">{{ it }}</span>
+              <input type="checkbox" name="ai_item" value="{{ it }}" checked>
+            </label>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="small">No AI items found (or the photo was unclear).</div>
+      {% endif %}
+
+      <b>Manual items (one per line)</b>
+      <div class="small" style="margin: 6px 0 10px;">Add extra items or fix names here.</div>
+
+      <textarea class="field" name="manual_text" rows="10" style="width:100%">{% for it in manual_items %}{{ it }}
+{% endfor %}</textarea>
+
+      <div class="row" style="margin-top: 12px;">
+        <button class="btn" type="submit">Save box</button>
+        <a class="btn secondary" href="{{ url_for('add_box') }}">Cancel</a>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}

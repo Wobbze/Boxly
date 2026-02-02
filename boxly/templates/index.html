@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+  <div>
+    <h1>Your boxes</h1>
+    <div class="sub">Scan a QR code, or search for an item and find it fast.</div>
+  </div>
+
+  <div class="pill">
+    {% if ai_available %}
+      <span class="pill-dot ok"></span> AI ready
+    {% else %}
+      <span class="pill-dot"></span> AI off
+    {% endif %}
+  </div>
+</div>
+
+<form class="search" method="get" action="{{ url_for('index') }}">
+  <input name="q" value="{{ q }}" placeholder="Search by item, box name or location...">
+  <button class="btn" type="submit">Search</button>
+  {% if q %}
+    <a class="btn secondary" href="{{ url_for('index') }}">Reset</a>
+  {% endif %}
+</form>
+
+<div class="row" style="margin: 6px 0 14px;">
+  <a class="btn" href="{{ url_for('add_box') }}">Add a box</a>
+  <a class="btn secondary" href="{{ url_for('scan') }}">Scan QR</a>
+</div>
+
+{% if boxes %}
+  <div class="grid">
+    {% for b in boxes %}
+      <a class="card" href="{{ url_for('box_detail', public_id=b.public_id) }}">
+        <div class="thumb">
+          {% if b.photo_filename %}
+            <img src="{{ url_for('uploads', filename=b.photo_filename) }}" alt="box photo">
+          {% else %}
+            <div>No photo</div>
+          {% endif %}
+        </div>
+
+        <div class="card-title">{{ b.name }}</div>
+        <div class="card-meta">
+          <span class="badge">{{ b.items|length }} items</span>
+          {% if b.location %}
+            <span class="badge warm">{{ b.location }}</span>
+          {% else %}
+            <span class="badge warm">No location</span>
+          {% endif %}
+        </div>
+
+        <div class="small">Tap to open</div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="panel">
+    <b>No boxes yet.</b>
+    <div class="small">Add your first box and print its QR code.</div>
+    <div class="row" style="margin-top: 10px;">
+      <a class="btn" href="{{ url_for('add_box') }}">Add a box</a>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

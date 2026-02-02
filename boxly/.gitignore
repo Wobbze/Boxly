@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# venv
+.venv/
+
+# local db / uploads
+*.db
+static/uploads/
+static/qrcodes/
+
+# env vars
+.env
